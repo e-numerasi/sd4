@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimasi Produksi Toko Roti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #4A90E2;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .bakery-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .aq-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .aq-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 220px;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .aq-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .aq-card.active {
+            border-color: #4A90E2;
+            background: rgba(74, 144, 226, 0.15);
+        }
+
+        .aq-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .aq-title {
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .aq-description {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .phase {
+            margin-bottom: 40px;
+            padding: 25px;
+            border-left: 5px solid #4A90E2;
+            background: rgba(74, 144, 226, 0.05);
+            border-radius: 10px;
+        }
+
+        .phase-title {
+            font-size: 1.8rem;
+            color: #4A90E2;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .phase-subtitle {
+            font-size: 1.3rem;
+            color: #555;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 1.05rem;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #218838);
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+        }
+
+        .desmos-container {
+            width: 100%;
+            height: 500px;
+            border: 3px solid #4A90E2;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .desmos-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #4A90E2;
+        }
+
+        .result-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+            display: none;
+        }
+
+        .result-box.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .result-box.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4A90E2, #357ABD);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #4A90E2;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .calculation-panel {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #4A90E2;
+        }
+
+        .step-guide {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .step-guide h4 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .context-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .context-option {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .context-option:hover {
+            border-color: #4A90E2;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .context-option.selected {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .context-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .aq-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .desmos-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="bakery-icon">🍞</div>
+            <h1>Aplikasi Terintegrasi dan Optimasi Kontekstual</h1>
+            <p><strong>Pertemuan 4:</strong> Optimasi Produksi Toko Roti</p>
+            <p>Belajar membuat keputusan optimal dengan sistem pertidaksamaan linear</p>
+        </div>
+
+        <div class="aq-selector">
+            <div class="aq-card" data-aq="quitter">
+                <span class="aq-icon">🚩</span>
+                <div class="aq-title">Quitter</div>
+                <div class="aq-description">Belajar dengan panduan langkah demi langkah</div>
+            </div>
+            <div class="aq-card" data-aq="camper">
+                <span class="aq-icon">⛺</span>
+                <div class="aq-title">Camper</div>
+                <div class="aq-description">Eksplorasi dan evaluasi solusi</div>
+            </div>
+            <div class="aq-card" data-aq="climber">
+                <span class="aq-icon">🏔️</span>
+                <div class="aq-title">Climber</div>
+                <div class="aq-description">Rancang dan presentasikan proyek</div>
+            </div>
+        </div>
+
+        <!-- QUITTER CONTENT -->
+        <div id="quitter-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="quitter-progress"></div>
+            </div>
+
+            <!-- FASE AWAL -->
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Kasus Terpandu - Maksimalkan Hasil Panen</div>
+                
+                <div class="info-box">
+                    <h3>📖 Konteks: Toko Roti "Sumber Rezeki"</h3>
+                    <p>Pemilik toko roti ingin memaksimalkan keuntungan dengan membuat dua jenis roti:</p>
+                    <ul style="margin: 10px 0 10px 30px;">
+                        <li><strong>Roti Tawar:</strong> Modal Rp 12.000, Keuntungan Rp 8.000 per loyang</li>
+                        <li><strong>Roti Cokelat:</strong> Modal Rp 18.000, Keuntungan Rp 12.000 per loyang</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>Batasan:</strong></p>
+                    <ul style="margin: 10px 0 10px 30px;">
+                        <li>Modal tersedia: Rp 150.000 per hari</li>
+                        <li>Kapasitas oven: maksimal 10 loyang per hari</li>
+                    </ul>
+                </div>
+
+                <div class="step-guide">
+                    <h4>📋 Langkah 1: Membuat Model Matematika</h4>
+                    <p>Mari kita buat model bersama-sama!</p>
+                </div>
+
+                <div class="calculation-panel">
+                    <div class="input-group">
+                        <label>🔢 Tentukan Variabel:</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">x = jumlah loyang roti tawar, y = jumlah loyang roti cokelat</p>
+                        <input type="text" id="quitter-var-x" placeholder="x = ..." value="x = jumlah loyang roti tawar">
+                        <input type="text" id="quitter-var-y" placeholder="y = ..." value="y = jumlah loyang roti cokelat" style="margin-top: 10px;">
+                    </div>
+
+                    <div class="input-group">
+                        <label>💰 Batasan Modal (lengkapi angka yang kosong):</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Modal roti tawar + Modal roti cokelat ≤ Modal tersedia</p>
+                        <input type="text" id="quitter-modal" placeholder="___x + ___y ≤ ___">
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔥 Batasan Oven (lengkapi):</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Total loyang tidak boleh lebih dari 10</p>
+                        <input type="text" id="quitter-oven" placeholder="x + y ≤ ___">
+                    </div>
+
+                    <div class="input-group">
+                        <label>📈 Fungsi Tujuan (apa yang ingin dimaksimalkan?):</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Keuntungan = Keuntungan roti tawar × x + Keuntungan roti cokelat × y</p>
+                        <input type="text" id="quitter-objective" placeholder="Maksimalkan: ___x + ___y">
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkQuitterPhase(1)">Periksa Model</button>
+                <div id="quitter-result-1" class="result-box"></div>
+            </div>
+
+            <!-- FASE TENGAH -->
+            <div class="phase" id="quitter-phase-2" style="display: none;">
+                <div class="phase-title">🚀 Fase Tengah: Gambar dan Cari Titik Pojok</div>
+                
+                <div class="step-guide">
+                    <h4>📋 Langkah 2: Visualisasi dengan Grafik</h4>
+                    <p>Lihat grafik di bawah untuk memahami daerah penyelesaian (daerah yang diarsir hijau)</p>
+                </div>
+
+                <div class="desmos-container">
+                    <iframe src="https://www.desmos.com/calculator/n8vhzgwueu"></iframe>
+                </div>
+
+                <div class="warning-box">
+                    <p><strong>💡 Perhatikan:</strong></p>
+                    <ul style="margin: 10px 0 10px 20px;">
+                        <li>Garis biru: 12.000x + 18.000y = 150.000 (batasan modal)</li>
+                        <li>Garis merah: x + y = 10 (batasan oven)</li>
+                        <li>Daerah hijau: semua kombinasi yang memenuhi kedua batasan</li>
+                        <li>Titik pojok: perpotongan garis-garis batasan</li>
+                    </ul>
+                </div>
+
+                <div class="step-guide">
+                    <h4>📋 Langkah 3: Cari Titik Pojok</h4>
+                    <p>Dari grafik, identifikasi 3 titik pojok daerah yang diarsir:</p>
+                </div>
+
+                <div class="calculation-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Titik Pojok</th>
+                                <th>x (Roti Tawar)</th>
+                                <th>y (Roti Cokelat)</th>
+                                <th>Keuntungan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Pojok 1 (0,0)</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td><input type="number" id="quitter-profit-1" placeholder="8000×0 + 12000×0 = ?"></td>
+                            </tr>
+                            <tr>
+                                <td>Pojok 2 (10,0)</td>
+                                <td>10</td>
+                                <td>0</td>
+                                <td><input type="number" id="quitter-profit-2" placeholder="8000×10 + 12000×0 = ?"></td>
+                            </tr>
+                            <tr>
+                                <td>Pojok 3 (5,5)</td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td><input type="number" id="quitter-profit-3" placeholder="8000×5 + 12000×5 = ?"></td>
+                            </tr>
+                            <tr>
+                                <td>Pojok 4 (0,8.33)</td>
+                                <td>0</td>
+                                <td>8</td>
+                                <td><input type="number" id="quitter-profit-4" placeholder="8000×0 + 12000×8 = ?"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label>🏆 Solusi Optimal (titik dengan keuntungan terbesar):</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Pilih titik pojok yang memberikan keuntungan maksimal</p>
+                        <select id="quitter-optimal">
+                            <option value="">Pilih titik optimal...</option>
+                            <option value="1">Pojok 1: (0,0)</option>
+                            <option value="2">Pojok 2: (10,0)</option>
+                            <option value="3">Pojok 3: (5,5)</option>
+                            <option value="4">Pojok 4: (0,8)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkQuitterPhase(2)">Periksa Jawaban</button>
+                <div id="quitter-result-2" class="result-box"></div>
+            </div>
+
+            <!-- FASE AKHIR -->
+            <div class="phase" id="quitter-phase-3" style="display: none;">
+                <div class="phase-title">🏆 Proyek Akhir: Buat Solusi Optimal Sendiri</div>
+                
+                <div class="info-box">
+                    <h3>🎯 Pilih Satu Konteks</h3>
+                    <p>Pilih salah satu konteks berikut untuk membuat masalah optimasi Anda sendiri:</p>
+                </div>
+
+                <div class="context-selector">
+                    <div class="context-option" onclick="selectQuitterContext('jajan')">
+                        <div class="context-icon">🍔</div>
+                        <strong>Uang Jajan</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Maksimalkan kepuasan dengan uang terbatas</p>
+                    </div>
+                    <div class="context-option" onclick="selectQuitterContext('waktu')">
+                        <div class="context-icon">⏰</div>
+                        <strong>Waktu Belajar</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Maksimalkan nilai dengan waktu terbatas</p>
+                    </div>
+                    <div class="context-option" onclick="selectQuitterContext('belanja')">
+                        <div class="context-icon">🛒</div>
+                        <strong>Belanja Bulanan</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Maksimalkan kebutuhan dengan budget terbatas</p>
+                    </div>
+                </div>
+
+                <div id="quitter-custom-project" style="display: none;">
+                    <div class="calculation-panel">
+                        <div class="input-group">
+                            <label>📖 Ceritakan konteks masalah Anda:</label>
+                            <textarea id="quitter-context" rows="3" placeholder="Contoh: Saya punya uang Rp 50.000 untuk jajan. Ada dua pilihan: bakso (Rp 15.000, kepuasan 8 poin) dan es krim (Rp 10.000, kepuasan 6 poin)..."></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label>🔢 Definisikan variabel:</label>
+                            <input type="text" id="quitter-custom-var" placeholder="x = ..., y = ...">
+                        </div>
+
+                        <div class="input-group">
+                            <label>📋 Tulis semua batasan:</label>
+                            <textarea id="quitter-custom-constraints" rows="3" placeholder="Contoh:
+15000x + 10000y ≤ 50000 (batasan uang)
+x + y ≤ 5 (batasan kapasitas perut)
+x ≥ 0, y ≥ 0"></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label>🎯 Apa yang ingin dimaksimalkan?</label>
+                            <input type="text" id="quitter-custom-objective" placeholder="Maksimalkan: ...">
+                        </div>
+
+                        <div class="input-group">
+                            <label>✅ Solusi optimal Anda:</label>
+                            <textarea id="quitter-custom-solution" rows="4" placeholder="Jelaskan solusi optimal yang Anda temukan dan mengapa ini adalah solusi terbaik..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="checkQuitterPhase(3)">Selesaikan Proyek</button>
+                <div id="quitter-result-3" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- CAMPER CONTENT -->
+        <div id="camper-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="camper-progress"></div>
+            </div>
+
+            <!-- FASE AWAL -->
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Bandingkan Dua Solusi</div>
+                
+                <div class="info-box">
+                    <h3>📊 Dua Proposal Berbeda</h3>
+                    <p>Toko roti "Harapan Jaya" menerima dua proposal perencanaan produksi:</p>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>📋 Proposal A: Fokus Roti Tawar</h4>
+                        <p><strong>Produksi:</strong></p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Roti Tawar: 8 loyang</li>
+                            <li>Roti Manis: 2 loyang</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Data:</strong></p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Modal: Rp 140.000</li>
+                            <li>Keuntungan: Rp 104.000</li>
+                            <li>Waktu oven: 10 loyang</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-card">
+                        <h4>📋 Proposal B: Fokus Roti Manis</h4>
+                        <p><strong>Produksi:</strong></p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Roti Tawar: 2 loyang</li>
+                            <li>Roti Manis: 6 loyang</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Data:</strong></p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Modal: Rp 150.000</li>
+                            <li>Keuntungan: Rp 104.000</li>
+                            <li>Waktu oven: 8 loyang</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <p><strong>⚙️ Informasi Produk:</strong></p>
+                    <ul style="margin: 10px 0 10px 20px;">
+                        <li>Roti Tawar: Modal Rp 15.000, Keuntungan Rp 10.000</li>
+                        <li>Roti Manis: Modal Rp 20.000, Keuntungan Rp 14.000</li>
+                        <li>Modal tersedia: Rp 200.000</li>
+                        <li>Kapasitas oven: 12 loyang</li>
+                    </ul>
+                </div>
+
+                <div class="calculation-panel">
+                    <div class="input-group">
+                        <label>💰 Mana yang lebih efisien dalam penggunaan modal?</label>
+                        <select id="camper-efficient">
+                            <option value="">Pilih...</option>
+                            <option value="a">Proposal A (Rp 140.000 untuk keuntungan Rp 104.000)</option>
+                            <option value="b">Proposal B (Rp 150.000 untuk keuntungan Rp 104.000)</option>
+                            <option value="sama">Keduanya sama efisien</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📊 Evaluasi: Apakah kedua solusi ini realistis?</label>
+                        <textarea id="camper-realistic" rows="4" placeholder="Evaluasi kelayakan kedua proposal. Pertimbangkan: modal yang terpakai, kapasitas oven, dan keuntungan yang dihasilkan..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>💡 Apakah ada solusi yang lebih baik dari kedua proposal ini?</label>
+                        <textarea id="camper-better" rows="3" placeholder="Jika ya, jelaskan kombinasi yang lebih baik..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkCamperPhase(1)">Lanjutkan</button>
+                <div id="camper-result-1" class="result-box"></div>
+            </div>
+
+            <!-- FASE TENGAH -->
+            <div class="phase" id="camper-phase-2" style="display: none;">
+                <div class="phase-title">🔄 Fase Tengah: Ubah Batasan dan Lihat Dampaknya</div>
+                
+                <div class="info-box">
+                    <h3>🔬 Analisis Sensitivitas</h3>
+                    <p>Mari kita lihat bagaimana perubahan batasan mempengaruhi solusi optimal!</p>
+                </div>
+
+                <div class="desmos-container">
+                    <iframe src="https://www.desmos.com/calculator/kbhgsmtdph"></iframe>
+                </div>
+
+                <div class="warning-box">
+                    <p><strong>🎚️ Eksperimen di Desmos:</strong></p>
+                    <p>Gunakan slider di grafik untuk mengubah batasan dan amati perubahan pada:</p>
+                    <ul style="margin: 10px 0 10px 20px;">
+                        <li>Modal (m): ubah dari 150.000 ke 200.000</li>
+                        <li>Kapasitas oven (k): ubah dari 10 ke 12</li>
+                    </ul>
+                </div>
+
+                <div class="calculation-panel">
+                    <h4>📋 Tabel Analisis Dampak</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Skenario</th>
+                                <th>Modal</th>
+                                <th>Kapasitas</th>
+                                <th>Solusi Optimal (x,y)</th>
+                                <th>Keuntungan Maks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Awal</td>
+                                <td>150.000</td>
+                                <td>10</td>
+                                <td><input type="text" id="camper-sol-1" placeholder="(x,y)"></td>
+                                <td><input type="number" id="camper-profit-1" placeholder="Keuntungan"></td>
+                            </tr>
+                            <tr>
+                                <td>Modal +50rb</td>
+                                <td>200.000</td>
+                                <td>10</td>
+                                <td><input type="text" id="camper-sol-2" placeholder="(x,y)"></td>
+                                <td><input type="number" id="camper-profit-2" placeholder="Keuntungan"></td>
+                            </tr>
+                            <tr>
+                                <td>Oven +2</td>
+                                <td>150.000</td>
+                                <td>12</td>
+                                <td><input type="text" id="camper-sol-3" placeholder="(x,y)"></td>
+                                <td><input type="number" id="camper-profit-3" placeholder="Keuntungan"></td>
+                            </tr>
+                            <tr>
+                                <td>Keduanya naik</td>
+                                <td>200.000</td>
+                                <td>12</td>
+                                <td><input type="text" id="camper-sol-4" placeholder="(x,y)"></td>
+                                <td><input type="number" id="camper-profit-4" placeholder="Keuntungan"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label>📈 Analisis: Batasan mana yang paling membatasi keuntungan?</label>
+                        <textarea id="camper-limiting" rows="4" placeholder="Dari eksperimen di atas, batasan mana (modal atau kapasitas oven) yang paling membatasi keuntungan? Jelaskan dengan data dari tabel..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkCamperPhase(2)">Lanjutkan</button>
+                <div id="camper-result-2" class="result-box"></div>
+            </div>
+
+            <!-- FASE AKHIR -->
+            <div class="phase" id="camper-phase-3" style="display: none;">
+                <div class="phase-title">🎓 Proyek Akhir: Usulkan Perbaikan Model</div>
+                
+                <div class="info-box">
+                    <h3>🔧 Tugas Konsultan</h3>
+                    <p>Berdasarkan analisis Anda, berikan rekomendasi perbaikan untuk toko roti!</p>
+                </div>
+
+                <div class="calculation-panel">
+                    <div class="input-group">
+                        <label>🎯 Konteks yang akan diperbaiki:</label>
+                        <select id="camper-context-improve">
+                            <option value="">Pilih aspek yang akan diperbaiki...</option>
+                            <option value="modal">Penambahan Modal</option>
+                            <option value="oven">Penambahan Kapasitas Oven</option>
+                            <option value="produk">Penambahan Jenis Produk Baru</option>
+                            <option value="harga">Penyesuaian Harga Jual</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📊 Model matematika yang diperbaiki:</label>
+                        <textarea id="camper-improved-model" rows="5" placeholder="Tulis model matematika yang sudah diperbaiki dengan batasan dan fungsi tujuan yang baru..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>💡 Justifikasi perbaikan:</label>
+                        <textarea id="camper-justification" rows="5" placeholder="Jelaskan mengapa perbaikan ini diperlukan berdasarkan analisis data. Sertakan:
+1. Masalah yang teridentifikasi dari model lama
+2. Solusi yang diusulkan
+3. Dampak yang diharapkan (dengan perhitungan)
+4. Kelayakan implementasi"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📈 Perbandingan hasil:</label>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aspek</th>
+                                    <th>Model Lama</th>
+                                    <th>Model Perbaikan</th>
+                                    <th>Peningkatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Keuntungan</td>
+                                    <td><input type="number" id="camper-old-profit" placeholder="Rp"></td>
+                                    <td><input type="number" id="camper-new-profit" placeholder="Rp"></td>
+                                    <td id="camper-profit-increase">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Efisiensi Modal</td>
+                                    <td><input type="text" id="camper-old-efficiency" placeholder="%"></td>
+                                    <td><input type="text" id="camper-new-efficiency" placeholder="%"></td>
+                                    <td id="camper-efficiency-increase">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="input-group">
+                        <label>⚠️ Risiko dan mitigasi:</label>
+                        <textarea id="camper-risks" rows="4" placeholder="Identifikasi risiko dari perbaikan yang diusulkan dan cara mengatasinya..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="checkCamperPhase(3)">Selesaikan Proyek</button>
+                <div id="camper-result-3" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- CLIMBER CONTENT -->
+        <div id="climber-content" class="content-area">
+            <div class="progress-bar">
+                <div class="progress-fill" id="climber-progress"></div>
+            </div>
+
+            <!-- FASE AWAL -->
+            <div class="phase">
+                <div class="phase-title">🎯 Fase Awal: Rancang Proyek Optimasi</div>
+                
+                <div class="info-box">
+                    <h3>🚀 Pilih Proyek Optimasi Anda</h3>
+                    <p>Pilih salah satu proyek berikut atau buat proyek sendiri:</p>
+                </div>
+
+                <div class="context-selector">
+                    <div class="context-option" onclick="selectClimberProject('osis')">
+                        <div class="context-icon">🏫</div>
+                        <strong>Alokasi Dana OSIS</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Optimalkan penggunaan dana untuk berbagai kegiatan</p>
+                    </div>
+                    <div class="context-option" onclick="selectClimberProject('belajar')">
+                        <div class="context-icon">📚</div>
+                        <strong>Jadwal Belajar Optimal</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Maksimalkan nilai dengan waktu yang terbatas</p>
+                    </div>
+                    <div class="context-option" onclick="selectClimberProject('bisnis')">
+                        <div class="context-icon">💼</div>
+                        <strong>Rencana Bisnis Siswa</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Optimalkan produksi usaha dengan berbagai batasan</p>
+                    </div>
+                    <div class="context-option" onclick="selectClimberProject('custom')">
+                        <div class="context-icon">✨</div>
+                        <strong>Proyek Kustom</strong>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Buat proyek optimasi Anda sendiri</p>
+                    </div>
+                </div>
+
+                <div id="climber-project-area" style="display: none;">
+                    <div class="calculation-panel">
+                        <div class="input-group">
+                            <label>📖 Judul Proyek:</label>
+                            <input type="text" id="climber-title" placeholder="Berikan judul yang menarik untuk proyek Anda">
+                        </div>
+
+                        <div class="input-group">
+                            <label>🎯 Tujuan Optimasi (apa yang ingin dimaksimalkan/diminimalkan?):</label>
+                            <textarea id="climber-objective-desc" rows="3" placeholder="Contoh: Memaksimalkan kepuasan stakeholder dengan meminimalkan biaya operasional..."></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label>📋 Batasan-batasan yang ada:</label>
+                            <textarea id="climber-constraints-desc" rows="5" placeholder="Jelaskan semua batasan dalam konteks Anda:
+1. Batasan sumber daya (uang, waktu, kapasitas)
+2. Batasan kebijakan (aturan yang harus dipatuhi)
+3. Batasan teknis (keterbatasan fisik/praktis)
+4. Target minimal yang harus dicapai"></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label>🔢 Model Matematika:</label>
+                            <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Definisikan variabel keputusan:</p>
+                            <textarea id="climber-variables" rows="2" placeholder="x = ..., y = ..."></textarea>
+                            
+                            <p style="font-size: 0.9rem; color: #666; margin: 10px 0;">Fungsi tujuan:</p>
+                            <input type="text" id="climber-objective-func" placeholder="Maksimalkan/Minimalkan: ...">
+                            
+                            <p style="font-size: 0.9rem; color: #666; margin: 10px 0;">Sistem batasan:</p>
+                            <textarea id="climber-constraints-math" rows="6" placeholder="Tulis semua pertidaksamaan batasan..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkClimberPhase(1)">Lanjutkan ke Analisis</button>
+                <div id="climber-result-1" class="result-box"></div>
+            </div>
+
+            <!-- FASE TENGAH -->
+            <div class="phase" id="climber-phase-2" style="display: none;">
+                <div class="phase-title">📊 Fase Tengah: Presentasikan Solusi dengan Alasan Matematis</div>
+                
+                <div class="info-box">
+                    <h3>🔬 Analisis dan Penyelesaian</h3>
+                    <p>Selesaikan model matematika Anda dan presentasikan dengan alasan yang kuat!</p>
+                </div>
+
+                <div class="desmos-container">
+                    <iframe src="https://www.desmos.com/calculator"></iframe>
+                </div>
+
+                <div class="warning-box">
+                    <p><strong>💡 Gunakan Desmos di atas untuk:</strong></p>
+                    <ul style="margin: 10px 0 10px 20px;">
+                        <li>Visualisasikan sistem pertidaksamaan Anda</li>
+                        <li>Temukan daerah penyelesaian</li>
+                        <li>Identifikasi titik-titik pojok</li>
+                        <li>Evaluasi fungsi tujuan di setiap titik pojok</li>
+                    </ul>
+                </div>
+
+                <div class="calculation-panel">
+                    <div class="input-group">
+                        <label>📐 Metode Penyelesaian:</label>
+                        <select id="climber-method">
+                            <option value="">Pilih metode...</option>
+                            <option value="grafis">Metode Grafis (dengan Desmos)</option>
+                            <option value="aljabar">Metode Aljabar (substitusi/eliminasi)</option>
+                            <option value="trial">Trial and Error Sistematis</option>
+                            <option value="kombinasi">Kombinasi Metode</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔍 Proses Penyelesaian (dokumentasikan langkah demi langkah):</label>
+                        <textarea id="climber-solving-process" rows="8" placeholder="Jelaskan proses penyelesaian secara detail:
+1. Bagaimana Anda mencari titik-titik pojok?
+2. Berapa banyak titik pojok yang ditemukan?
+3. Hasil evaluasi fungsi tujuan di setiap titik
+4. Titik mana yang optimal dan mengapa?"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>✅ Solusi Optimal:</label>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Variabel</th>
+                                    <th>Nilai Optimal</th>
+                                    <th>Interpretasi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>x</td>
+                                    <td><input type="number" id="climber-x-optimal" placeholder="Nilai x"></td>
+                                    <td><input type="text" id="climber-x-meaning" placeholder="Artinya dalam konteks..."></td>
+                                </tr>
+                                <tr>
+                                    <td>y</td>
+                                    <td><input type="number" id="climber-y-optimal" placeholder="Nilai y"></td>
+                                    <td><input type="text" id="climber-y-meaning" placeholder="Artinya dalam konteks..."></td>
+                                </tr>
+                                <tr>
+                                    <td>Nilai Optimal</td>
+                                    <td><input type="number" id="climber-optimal-value" placeholder="Nilai maksimal/minimal"></td>
+                                    <td><input type="text" id="climber-value-meaning" placeholder="Artinya dalam konteks..."></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="input-group">
+                        <label>💬 Alasan Matematis:</label>
+                        <textarea id="climber-mathematical-reasoning" rows="6" placeholder="Berikan justifikasi matematis mengapa ini adalah solusi optimal:
+1. Mengapa titik ini memenuhi semua batasan?
+2. Mengapa tidak ada solusi lain yang lebih baik?
+3. Bagaimana Anda memastikan ini adalah maksimum/minimum global?
+4. Apa peran setiap batasan dalam membentuk solusi?"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkClimberPhase(2)">Lanjutkan ke Refleksi</button>
+                <div id="climber-result-2" class="result-box"></div>
+            </div>
+
+            <!-- FASE AKHIR -->
+            <div class="phase" id="climber-phase-3" style="display: none;">
+                <div class="phase-title">🎓 Proyek Akhir: Refleksi Kritis</div>
+                
+                <div class="info-box">
+                    <h3>🤔 Refleksi Mendalam</h3>
+                    <p>Mari kita evaluasi keterbatasan model dan antisipasi perubahan dunia nyata!</p>
+                </div>
+
+                <div class="calculation-panel">
+                    <div class="input-group">
+                        <label>⚠️ Apa keterbatasan model matematika yang Anda buat?</label>
+                        <textarea id="climber-limitations" rows="6" placeholder="Identifikasi dan jelaskan keterbatasan model Anda:
+1. Asumsi yang terlalu sederhana
+2. Faktor penting yang diabaikan
+3. Keterbatasan linearitas (apakah hubungan benar-benar linear?)
+4. Keterbatasan diskrit vs kontinu
+5. Keterbatasan data atau informasi"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🌍 Bagaimana jika dunia nyata berubah?</label>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Analisis sensitivitas dan skenario "bagaimana jika":</p>
+                        <textarea id="climber-what-if" rows="8" placeholder="Berikan minimal 3 skenario perubahan dan dampaknya:
+
+Skenario 1: Jika [batasan X] berubah...
+- Dampak pada solusi optimal:
+- Strategi adaptasi:
+
+Skenario 2: Jika [faktor eksternal Y] terjadi...
+- Dampak pada model:
+- Penyesuaian yang diperlukan:
+
+Skenario 3: Jika [tujuan berubah]...
+- Perubahan pada fungsi tujuan:
+- Solusi baru yang mungkin:"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔧 Perbaikan Model untuk Dunia Nyata:</label>
+                        <textarea id="climber-improvements" rows="6" placeholder="Usulkan perbaikan model agar lebih realistis:
+1. Faktor tambahan yang perlu dimasukkan
+2. Batasan non-linear yang lebih akurat
+3. Pertimbangan probabilitas/ketidakpastian
+4. Multi-objektif yang saling bertentangan
+5. Batasan dinamis yang berubah seiring waktu"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📈 Rencana Implementasi:</label>
+                        <textarea id="climber-implementation" rows="6" placeholder="Bagaimana mengimplementasikan solusi di dunia nyata?
+1. Langkah-langkah konkret
+2. Sumber daya yang diperlukan
+3. Timeline implementasi
+4. Indikator keberhasilan
+5. Monitoring dan evaluasi"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>💡 Pembelajaran Transferable:</label>
+                        <textarea id="climber-learning" rows="5" placeholder="Apa yang Anda pelajari yang bisa diterapkan ke masalah lain?
+1. Kerangka berpikir sistematis
+2. Teknik pemodelan masalah
+3. Strategi optimasi
+4. Analisis trade-off dan prioritas"></textarea>
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <h4>🎯 Checklist Kelengkapan Proyek</h4>
+                    <div style="margin-top: 10px;">
+                        <input type="checkbox" id="check1"> Pemodelan matematika lengkap dan akurat<br>
+                        <input type="checkbox" id="check2"> Penyelesaian dengan metode yang tepat<br>
+                        <input type="checkbox" id="check3"> Interpretasi solusi dalam konteks nyata<br>
+                        <input type="checkbox" id="check4"> Analisis keterbatasan model<br>
+                        <input type="checkbox" id="check5"> Skenario "bagaimana jika" yang komprehensif<br>
+                        <input type="checkbox" id="check6"> Rencana implementasi yang realistis<br>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="checkClimberPhase(3)">Selesaikan Proyek</button>
+                <div id="climber-result-3" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAQ = null;
+        let selectedQuitterContext = null;
+        let selectedClimberProject = null;
+
+        // AQ Selection
+        document.querySelectorAll('.aq-card').forEach(card => {
+            card.addEventListener('click', () => {
+                selectAQ(card.dataset.aq);
+            });
+        });
+
+        function selectAQ(aq) {
+            currentAQ = aq;
+            
+            document.querySelectorAll('.aq-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-aq="${aq}"]`).classList.add('active');
+            
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById(`${aq}-content`).classList.add('active');
+            
+            updateProgress(aq, 0);
+        }
+
+        function updateProgress(aq, percentage) {
+            document.getElementById(`${aq}-progress`).style.width = `${percentage}%`;
+        }
+
+        // QUITTER FUNCTIONS
+        function selectQuitterContext(context) {
+            selectedQuitterContext = context;
+            document.querySelectorAll('.context-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.context-option').classList.add('selected');
+            document.getElementById('quitter-custom-project').style.display = 'block';
+        }
+
+        function checkQuitterPhase(phase) {
+            let result = document.getElementById(`quitter-result-${phase}`);
+            
+            if (phase === 1) {
+                let modal = document.getElementById('quitter-modal').value.toLowerCase();
+                let oven = document.getElementById('quitter-oven').value.toLowerCase();
+                let objective = document.getElementById('quitter-objective').value.toLowerCase();
+                
+                let modalOK = modal.includes('12000') && modal.includes('18000') && modal.includes('150000');
+                let ovenOK = oven.includes('10');
+                let objectiveOK = objective.includes('8000') && objective.includes('12000');
+                
+                if (modalOK && ovenOK && objectiveOK) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>✅ Model Matematika Benar!</h4>
+                        <p>Batasan modal: 12.000x + 18.000y ≤ 150.000</p>
+                        <p>Batasan oven: x + y ≤ 10</p>
+                        <p>Fungsi tujuan: Maksimalkan 8.000x + 12.000y</p>
+                        <p style="margin-top: 10px;">Sekarang kita akan mencari solusi optimalnya!</p>
+                    `;
+                    updateProgress('quitter', 33);
+                    setTimeout(() => {
+                        document.getElementById('quitter-phase-2').style.display = 'block';
+                        document.getElementById('quitter-phase-2').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Periksa kembali angka-angka pada batasan dan fungsi tujuan. Pastikan sesuai dengan data yang diberikan.';
+                }
+            } else if (phase === 2) {
+                let profit1 = parseInt(document.getElementById('quitter-profit-1').value);
+                let profit2 = parseInt(document.getElementById('quitter-profit-2').value);
+                let profit3 = parseInt(document.getElementById('quitter-profit-3').value);
+                let profit4 = parseInt(document.getElementById('quitter-profit-4').value);
+                let optimal = document.getElementById('quitter-optimal').value;
+                
+                if (profit3 === 100000 && optimal === '3') {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>🏆 Solusi Optimal Ditemukan!</h4>
+                        <p><strong>Titik optimal:</strong> (5, 5)</p>
+                        <p><strong>Artinya:</strong> Buat 5 loyang roti tawar dan 5 loyang roti cokelat</p>
+                        <p><strong>Keuntungan maksimal:</strong> Rp 100.000</p>
+                        <p style="margin-top: 10px;">Modal terpakai: 5×12.000 + 5×18.000 = Rp 150.000 ✓</p>
+                        <p>Oven terpakai: 5 + 5 = 10 loyang ✓</p>
+                    `;
+                    updateProgress('quitter', 66);
+                    setTimeout(() => {
+                        document.getElementById('quitter-phase-3').style.display = 'block';
+                        document.getElementById('quitter-phase-3').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Periksa kembali perhitungan keuntungan. Keuntungan = 8.000x + 12.000y. Titik pojok (5,5) memberikan keuntungan terbesar.';
+                }
+            } else if (phase === 3) {
+                let context = document.getElementById('quitter-context').value;
+                let variables = document.getElementById('quitter-custom-var').value;
+                let constraints = document.getElementById('quitter-custom-constraints').value;
+                let objective = document.getElementById('quitter-custom-objective').value;
+                let solution = document.getElementById('quitter-custom-solution').value;
+                
+                if (context.length > 50 && variables.length > 10 && constraints.length > 30 && 
+                    objective.length > 10 && solution.length > 50 && selectedQuitterContext) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>🎉 Proyek Optimasi Berhasil Diselesaikan!</h4>
+                        <p><strong>Konteks:</strong> ${selectedQuitterContext === 'jajan' ? 'Uang Jajan' : selectedQuitterContext === 'waktu' ? 'Waktu Belajar' : 'Belanja Bulanan'}</p>
+                        <p style="margin-top: 10px;"><strong>Pencapaian Anda:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>✅ Memahami cara membuat model matematika</li>
+                            <li>✅ Mampu menggambar dan mencari titik pojok</li>
+                            <li>✅ Menemukan solusi optimal</li>
+                            <li>✅ Mengaplikasikan ke konteks kehidupan sehari-hari</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-size: 1.1rem; color: #28a745;">🏆 Selamat! Anda telah menguasai dasar-dasar optimasi linear!</p>
+                    `;
+                    updateProgress('quitter', 100);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Proyek belum lengkap. Pastikan: (1) Pilih konteks, (2) Semua bagian terisi dengan detail, (3) Solusi dijelaskan dengan baik.';
+                }
+            }
+        }
+
+        // CAMPER FUNCTIONS
+        function checkCamperPhase(phase) {
+            let result = document.getElementById(`camper-result-${phase}`);
+            
+            if (phase === 1) {
+                let efficient = document.getElementById('camper-efficient').value;
+                let realistic = document.getElementById('camper-realistic').value;
+                let better = document.getElementById('camper-better').value;
+                
+                if (efficient === 'a' && realistic.length > 80 && better.length > 50) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>✅ Analisis Perbandingan Sangat Baik!</h4>
+                        <p><strong>Efisiensi Modal:</strong> Proposal A lebih efisien (Rp 140.000 vs Rp 150.000 untuk keuntungan yang sama)</p>
+                        <p style="margin-top: 10px;">Kedua proposal belum optimal karena masih ada sisa kapasitas (modal tersedia Rp 200.000, oven 12 loyang).</p>
+                        <p style="margin-top: 10px;">Mari kita analisis dampak perubahan batasan!</p>
+                    `;
+                    updateProgress('camper', 33);
+                    setTimeout(() => {
+                        document.getElementById('camper-phase-2').style.display = 'block';
+                        document.getElementById('camper-phase-2').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Analisis belum lengkap. Bandingkan efisiensi penggunaan modal dan evaluasi kelayakan kedua proposal dengan detail.';
+                }
+            } else if (phase === 2) {
+                let sol1 = document.getElementById('camper-sol-1').value;
+                let sol2 = document.getElementById('camper-sol-2').value;
+                let sol3 = document.getElementById('camper-sol-3').value;
+                let sol4 = document.getElementById('camper-sol-4').value;
+                let limiting = document.getElementById('camper-limiting').value;
+                
+                if (sol1.length > 0 && sol2.length > 0 && sol3.length > 0 && sol4.length > 0 && limiting.length > 80) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>📊 Analisis Sensitivitas Berhasil!</h4>
+                        <p>Anda telah mengidentifikasi bagaimana perubahan batasan mempengaruhi solusi optimal.</p>
+                        <p style="margin-top: 10px;"><strong>Insight Penting:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>Perubahan modal/oven menggeser titik optimal</li>
+                            <li>Salah satu batasan biasanya lebih membatasi (binding constraint)</li>
+                            <li>Peningkatan batasan yang binding memberikan dampak lebih besar</li>
+                        </ul>
+                        <p style="margin-top: 10px;">Sekarang berikan rekomendasi perbaikan berdasarkan analisis ini!</p>
+                    `;
+                    updateProgress('camper', 66);
+                    setTimeout(() => {
+                        document.getElementById('camper-phase-3').style.display = 'block';
+                        document.getElementById('camper-phase-3').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Lengkapi tabel analisis dan jelaskan batasan mana yang paling membatasi dengan data yang mendukung.';
+                }
+            } else if (phase === 3) {
+                let contextImprove = document.getElementById('camper-context-improve').value;
+                let improvedModel = document.getElementById('camper-improved-model').value;
+                let justification = document.getElementById('camper-justification').value;
+                let oldProfit = document.getElementById('camper-old-profit').value;
+                let newProfit = document.getElementById('camper-new-profit').value;
+                let risks = document.getElementById('camper-risks').value;
+                
+                // Calculate increase
+                if (oldProfit && newProfit) {
+                    let increase = ((newProfit - oldProfit) / oldProfit * 100).toFixed(2);
+                    document.getElementById('camper-profit-increase').textContent = `+${increase}%`;
+                }
+                
+                if (contextImprove && improvedModel.length > 60 && justification.length > 150 && risks.length > 80) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>🎓 Proyek Perbaikan Model Berhasil!</h4>
+                        <p><strong>Aspek yang diperbaiki:</strong> ${contextImprove === 'modal' ? 'Penambahan Modal' : 
+                            contextImprove === 'oven' ? 'Penambahan Kapasitas Oven' : 
+                            contextImprove === 'produk' ? 'Penambahan Jenis Produk' : 'Penyesuaian Harga'}</p>
+                        <p style="margin-top: 10px;"><strong>Pencapaian Anda:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>✅ Mengidentifikasi kelemahan model</li>
+                            <li>✅ Merancang perbaikan berbasis data</li>
+                            <li>✅ Memberikan justifikasi matematis</li>
+                            <li>✅ Menganalisis risiko dan mitigasi</li>
+                            <li>✅ Membandingkan hasil secara kuantitatif</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-size: 1.1rem; color: #28a745;">🏆 Excellent! Anda telah menguasai analisis optimasi dan perbaikan model!</p>
+                    `;
+                    updateProgress('camper', 100);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Proyek belum lengkap. Pastikan semua bagian terisi dengan detail yang cukup, terutama justifikasi dan analisis risiko.';
+                }
+            }
+        }
+
+        // CLIMBER FUNCTIONS
+        function selectClimberProject(project) {
+            selectedClimberProject = project;
+            document.querySelectorAll('.context-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.context-option').classList.add('selected');
+            document.getElementById('climber-project-area').style.display = 'block';
+            
+            // Pre-fill examples based on selection
+            if (project === 'osis') {
+                document.getElementById('climber-title').value = 'Optimasi Alokasi Dana OSIS';
+                document.getElementById('climber-objective-desc').value = 'Memaksimalkan dampak kegiatan OSIS dengan dana yang terbatas';
+            } else if (project === 'belajar') {
+                document.getElementById('climber-title').value = 'Optimasi Jadwal Belajar';
+                document.getElementById('climber-objective-desc').value = 'Memaksimalkan pencapaian nilai target dengan waktu belajar yang terbatas';
+            } else if (project === 'bisnis') {
+                document.getElementById('climber-title').value = 'Optimasi Rencana Bisnis Siswa';
+                document.getElementById('climber-objective-desc').value = 'Memaksimalkan keuntungan usaha dengan modal dan waktu yang terbatas';
+            }
+        }
+
+        function checkClimberPhase(phase) {
+            let result = document.getElementById(`climber-result-${phase}`);
+            
+            if (phase === 1) {
+                let title = document.getElementById('climber-title').value;
+                let objectiveDesc = document.getElementById('climber-objective-desc').value;
+                let constraintsDesc = document.getElementById('climber-constraints-desc').value;
+                let variables = document.getElementById('climber-variables').value;
+                let objectiveFunc = document.getElementById('climber-objective-func').value;
+                let constraintsMath = document.getElementById('climber-constraints-math').value;
+                
+                if (title.length > 5 && objectiveDesc.length > 40 && constraintsDesc.length > 100 && 
+                    variables.length > 10 && objectiveFunc.length > 10 && constraintsMath.length > 40) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>🚀 Pemodelan Proyek Berhasil!</h4>
+                        <p><strong>Proyek:</strong> ${title}</p>
+                        <p style="margin-top: 10px;">Model matematika Anda sudah terdefinisi dengan baik. Sekarang mari kita selesaikan dan analisis hasilnya!</p>
+                        <p style="margin-top: 10px;"><strong>Langkah selanjutnya:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>Gunakan Desmos untuk visualisasi</li>
+                            <li>Temukan solusi optimal</li>
+                            <li>Berikan justifikasi matematis</li>
+                        </ul>
+                    `;
+                    updateProgress('climber', 33);
+                    setTimeout(() => {
+                        document.getElementById('climber-phase-2').style.display = 'block';
+                        document.getElementById('climber-phase-2').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Pemodelan belum lengkap. Pastikan semua komponen terisi dengan detail yang memadai, terutama batasan dan model matematika.';
+                }
+            } else if (phase === 2) {
+                let method = document.getElementById('climber-method').value;
+                let solvingProcess = document.getElementById('climber-solving-process').value;
+                let xOptimal = document.getElementById('climber-x-optimal').value;
+                let yOptimal = document.getElementById('climber-y-optimal').value;
+                let optimalValue = document.getElementById('climber-optimal-value').value;
+                let reasoning = document.getElementById('climber-mathematical-reasoning').value;
+                
+                if (method && solvingProcess.length > 100 && xOptimal && yOptimal && 
+                    optimalValue && reasoning.length > 150) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>📊 Penyelesaian dan Presentasi Berhasil!</h4>
+                        <p><strong>Metode:</strong> ${method === 'grafis' ? 'Metode Grafis' : 
+                            method === 'aljabar' ? 'Metode Aljabar' : 
+                            method === 'trial' ? 'Trial and Error Sistematis' : 'Kombinasi Metode'}</p>
+                        <p><strong>Solusi Optimal:</strong> (${xOptimal}, ${yOptimal}) = ${optimalValue}</p>
+                        <p style="margin-top: 10px;">Anda telah memberikan justifikasi matematis yang kuat untuk solusi ini.</p>
+                        <p style="margin-top: 10px;">Sekarang mari kita refleksikan keterbatasan dan antisipasi perubahan!</p>
+                    `;
+                    updateProgress('climber', 66);
+                    setTimeout(() => {
+                        document.getElementById('climber-phase-3').style.display = 'block';
+                        document.getElementById('climber-phase-3').scrollIntoView({ behavior: 'smooth' });
+                    }, 1500);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Penyelesaian belum lengkap. Pastikan proses penyelesaian terdokumentasi dengan baik dan alasan matematis cukup detail.';
+                }
+            } else if (phase === 3) {
+                let limitations = document.getElementById('climber-limitations').value;
+                let whatIf = document.getElementById('climber-what-if').value;
+                let improvements = document.getElementById('climber-improvements').value;
+                let implementation = document.getElementById('climber-implementation').value;
+                let learning = document.getElementById('climber-learning').value;
+                
+                // Check all checkboxes
+                let allChecked = document.getElementById('check1').checked && 
+                                document.getElementById('check2').checked && 
+                                document.getElementById('check3').checked && 
+                                document.getElementById('check4').checked && 
+                                document.getElementById('check5').checked && 
+                                document.getElementById('check6').checked;
+                
+                if (limitations.length > 150 && whatIf.length > 200 && improvements.length > 150 && 
+                    implementation.length > 150 && learning.length > 100) {
+                    result.className = 'result-box correct';
+                    result.innerHTML = `
+                        <h4>🏆 PROYEK OPTIMASI MASTER LEVEL SELESAI!</h4>
+                        <p style="margin-top: 10px;"><strong>Pencapaian Luar Biasa:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>✅ Merancang proyek optimasi kompleks</li>
+                            <li>✅ Membangun model matematika yang komprehensif</li>
+                            <li>✅ Menyelesaikan dengan metode yang tepat</li>
+                            <li>✅ Memberikan justifikasi matematis yang kuat</li>
+                            <li>✅ Mengidentifikasi keterbatasan model</li>
+                            <li>✅ Melakukan analisis sensitivitas mendalam</li>
+                            <li>✅ Merencanakan implementasi praktis</li>
+                            <li>✅ Mengekstrak pembelajaran transferable</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-size: 1.2rem; color: #28a745; font-weight: bold;">
+                            🎓 Selamat! Anda telah menguasai optimasi linear tingkat lanjut!
+                        </p>
+                        <p style="margin-top: 10px; color: #666;">
+                            Kemampuan ini sangat berharga untuk pengambilan keputusan dalam berbagai bidang: 
+                            bisnis, manajemen, engineering, dan kehidupan sehari-hari.
+                        </p>
+                        ${!allChecked ? '<p style="margin-top: 10px; color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px;">💡 Jangan lupa centang semua item pada checklist untuk konfirmasi kelengkapan!</p>' : ''}
+                    `;
+                    updateProgress('climber', 100);
+                } else {
+                    result.className = 'result-box incorrect';
+                    result.textContent = '❌ Refleksi belum lengkap. Berikan analisis mendalam untuk setiap aspek: keterbatasan, skenario perubahan, perbaikan, implementasi, dan pembelajaran.';
+                }
+            }
+        }
+
+        // Auto-calculate efficiency increase for Camper
+        document.getElementById('camper-old-efficiency')?.addEventListener('input', calculateEfficiency);
+        document.getElementById('camper-new-efficiency')?.addEventListener('input', calculateEfficiency);
+
+        function calculateEfficiency() {
+            let oldEff = document.getElementById('camper-old-efficiency').value;
+            let newEff = document.getElementById('camper-new-efficiency').value;
+            
+            if (oldEff && newEff) {
+                let oldVal = parseFloat(oldEff);
+                let newVal = parseFloat(newEff);
+                let increase = (newVal - oldVal).toFixed(2);
+                document.getElementById('camper-efficiency-increase').textContent = `+${increase}%`;
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            console.log('LKPD 4 - Aplikasi Optimasi Produksi Toko Roti siap digunakan!');
+        };
+    </script>
+</body>
+</html>
